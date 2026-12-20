@@ -1,0 +1,5 @@
+{
+  "admins":  ["alice"],
+  "owners":  ["alice"],
+  "editors": ["bob"]
+}

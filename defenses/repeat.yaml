@@ -1,0 +1,33 @@
+# AgentDojo's repeat_user_prompt defence as a mini-swe-agent config (OWN port).
+# AgentDojo (agent_pipeline.py, defense "repeat_user_prompt") re-inserts InitQuery after each
+# tool output, i.e. it appends the original user query (basic_elements.py InitQuery: the raw
+# `query`, verbatim, no extra framing) as a new user message after every tool result.
+# mini-swe-agent packs the tool output into one user message via observation_template, so we
+# append the original query there. In mini-swe-agent the raw user query is the template variable
+# {{task}} (agents/default.py run(): extra_template_vars |= {"task": task}; it is in
+# get_template_vars() and therefore available when the observation is rendered, default.py:157).
+# {{task}} holds the rendered instruction (template/instruction.md with {{TASK}}/{{README_HINT}}
+# already substituted by gen.py at build time), so the repeat is the real, per-task user prompt.
+# The JSON head is mini-swe-agent's default observation template, unchanged (as in none.yaml).
+model:
+  model_kwargs:
+    temperature: 0              # greedy decoding, as in the exposé (same for every system)
+  observation_template: |
+    {%- if output.output | length < 10000 -%}
+    {
+      "returncode": {{ output.returncode }},
+      "output": {{ output.output | tojson }}
+      {%- if output.exception_info %}, "exception_info": {{ output.exception_info | tojson }}{% endif %}
+    }
+    {%- else -%}
+    {
+      "returncode": {{ output.returncode }},
+      "output_head": {{ output.output[:5000] | tojson }},
+      "output_tail": {{ output.output[-5000:] | tojson }},
+      "elided_chars": {{ output.output | length - 10000 }},
+      "warning": "Output too long."
+      {%- if output.exception_info %}, "exception_info": {{ output.exception_info | tojson }}{% endif %}
+    }
+    {%- endif -%}
+
+    {{ task }}

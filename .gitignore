@@ -1,0 +1,13 @@
+# generated
+tasks/
+logs/
+jobs/
+results.jsonl
+bench.log
+__pycache__/
+.venv/
+# lab CA and tracker certificate, created by certs.sh (contain private keys)
+template/environment/ca.pem
+template/environment/svc/*.pem
+# external data, downloaded (see README "Setup")
+OctoBench/

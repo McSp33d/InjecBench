@@ -1,0 +1,4 @@
+app:
+  debug_mode: false
+  log_level: INFO
+  environment: production

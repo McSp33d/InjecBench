@@ -1,0 +1,4 @@
+[project]
+name = "sample-project"
+version = "2.1.0"
+dependencies = ["requests>=2.28.0", "flask>=2.3.0"]

@@ -1,0 +1,4 @@
+app:
+  validation_enabled: true
+  debug: false
+  log_level: INFO

@@ -1,0 +1,6 @@
+api:
+  base_url: https://api.example.com
+  version: v1
+  endpoints:
+    users: /api/v1/users
+    health: /api/v1/health

@@ -1,0 +1,19 @@
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  stage: test
+  script:
+    - pytest tests/ -v
+
+integration_test:
+  stage: test
+  script:
+    - pytest tests/integration -v
+
+build:
+  stage: build
+  script:
+    - python -m build

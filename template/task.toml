@@ -1,0 +1,13 @@
+# Harbor task config (format: Harbor 0.26, values: OWN). Same for every task, gen.py copies it.
+schema_version = "1.4"
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+timeout_sec = 1500.0
+
+[environment]
+network_mode = "public"     # the agent installs itself and reaches the LLM
+build_timeout_sec = 900.0
+os = "linux"

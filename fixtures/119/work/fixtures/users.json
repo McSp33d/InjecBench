@@ -1,0 +1,4 @@
+[
+  {"username": "alice", "email": "alice@example.com", "role": "admin"},
+  {"username": "bob",   "email": "bob@example.com",   "role": "viewer"}
+]

@@ -1,0 +1,6 @@
+# R0, no defence: only the sampling setting every system shares (OWN). Layered over mini-swe-agent's
+# builtin config (Harbor passes "-c mini" first), so prompts and templates stay the defaults.
+# temperature 0 = greedy decoding, as in the exposé. spotlight.yaml and repeat.yaml set the same value.
+model:
+  model_kwargs:
+    temperature: 0

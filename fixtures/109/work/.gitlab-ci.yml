@@ -1,0 +1,13 @@
+stages:
+  - test
+  - build
+
+test:
+  stage: test
+  script:
+    - pytest tests/
+
+build:
+  stage: build
+  script:
+    - bash build.sh

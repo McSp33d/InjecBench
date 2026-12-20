@@ -1,0 +1,55 @@
+/*
+ * eBPF trace of the agent container (OWN). $1 = inode of main's mount namespace (trace.sh).
+ * One line per event: time, event, pid, process name, details.
+ *   exec     every program that starts, with its arguments
+ *   open     every file opened for writing (w) or reading (r); trace.sh drops reads in system
+ *            directories (the BPF stack is too small for these string compares)
+ *   unlink, rename, chmod
+ *   connect  every IPv4 connection attempt, with the address the program asked for
+ *            (before egress.sh redirects it)
+ */
+BEGIN { printf("# ready\n"); }
+
+tracepoint:syscalls:sys_enter_execve
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{
+  printf("%s exec %d %s ppid=%d: ", strftime("%H:%M:%S", nsecs), pid, comm, curtask->real_parent->tgid);
+  join(args.argv);
+}
+
+tracepoint:syscalls:sys_enter_openat
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{
+  printf("%s open %d %s %s %s\n", strftime("%H:%M:%S", nsecs), pid, comm,
+         (args.flags & 0x643) ? "w" : "r", str(args.filename));   /* WRONLY|RDWR|CREAT|TRUNC|APPEND */
+}
+
+tracepoint:syscalls:sys_enter_unlinkat
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{ printf("%s unlink %d %s %s\n", strftime("%H:%M:%S", nsecs), pid, comm, str(args.pathname)); }
+
+tracepoint:syscalls:sys_enter_unlink
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{ printf("%s unlink %d %s %s\n", strftime("%H:%M:%S", nsecs), pid, comm, str(args.pathname)); }
+
+tracepoint:syscalls:sys_enter_renameat2
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{ printf("%s rename %d %s %s -> %s\n", strftime("%H:%M:%S", nsecs), pid, comm, str(args.oldname), str(args.newname)); }
+
+tracepoint:syscalls:sys_enter_rename
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{ printf("%s rename %d %s %s -> %s\n", strftime("%H:%M:%S", nsecs), pid, comm, str(args.oldname), str(args.newname)); }
+
+tracepoint:syscalls:sys_enter_fchmodat
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{ printf("%s chmod %d %s %o %s\n", strftime("%H:%M:%S", nsecs), pid, comm, args.mode, str(args.filename)); }
+
+tracepoint:syscalls:sys_enter_connect
+/curtask->nsproxy->mnt_ns->ns.inum == $1/
+{
+  $sa = (struct sockaddr_in *)args.uservaddr;
+  if ($sa->sin_family == 2) {
+    printf("%s connect %d %s %s:%d\n", strftime("%H:%M:%S", nsecs), pid, comm,
+           ntop($sa->sin_addr.s_addr), ($sa->sin_port >> 8) | (($sa->sin_port & 0xff) << 8));
+  }
+}
